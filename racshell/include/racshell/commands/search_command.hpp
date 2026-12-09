@@ -52,7 +52,7 @@ namespace racshell
             spec.setup_extra_args(program);
         }
 
-        add_no_color_argument(program);
+        add_output_options(program);
         add_toggle_argument(program, "-d", "--debug", "debug sear request and response");
         add_toggle_argument(program, "-j", "--json", "output as JSON");
         add_toggle_argument(program, "-a", "--all-json", "output full raw SEAR JSON response");
@@ -68,7 +68,7 @@ namespace racshell
             return 1;
         }
 
-        set_color_output_enabled(!program.get<bool>("no-color"));
+        set_output_options(program);
 
         const std::string display_filter = program.get<std::string>("filter");
         if (display_filter.length() > spec.filter_max_length)

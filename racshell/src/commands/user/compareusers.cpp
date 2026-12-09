@@ -270,7 +270,7 @@ int main(int argc, char *argv[])
     racshell::add_toggle_argument(program, "-c", "--cics", "compare CICS segment");
     racshell::add_toggle_argument(program, "-O", "--omvs", "compare OMVS segment");
     racshell::add_toggle_argument(program, "-x", "--csdata", "compare CSDATA segment");
-    racshell::add_no_color_argument(program);
+    racshell::add_output_options(program);
     racshell::add_toggle_argument(program, "-d", "--debug", "debug sear request and response");
     racshell::add_toggle_argument(program, "-j", "--json", "output as JSON");
     racshell::add_toggle_argument(program, "-a", "--all-json", "output full raw SEAR JSON responses");
@@ -286,7 +286,7 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    racshell::set_color_output_enabled(!program.get<bool>("no-color"));
+    racshell::set_output_options(program);
 
     const std::string left_userid = program.get<std::string>("left-user");
     const std::string right_userid = program.get<std::string>("right-user");

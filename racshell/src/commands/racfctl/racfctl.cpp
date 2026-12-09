@@ -91,7 +91,7 @@ int main(int argc, char *argv[])
     }
     for (auto *command : {&list, &modify, &refresh})
     {
-        racshell::add_no_color_argument(*command);
+        racshell::add_output_options(*command);
         racshell::add_toggle_argument(*command, "-d", "--debug", "debug sear request and response");
         racshell::add_toggle_argument(*command, "-j", "--json", "output as JSON");
         racshell::add_toggle_argument(*command, "-a", "--all-json", "output full raw SEAR JSON response");
@@ -120,7 +120,7 @@ int main(int argc, char *argv[])
     const bool refreshing = program.is_subcommand_used("refresh");
     const bool alter = modifying || refreshing;
     auto &command = refreshing ? refresh : (modifying ? modify : list);
-    racshell::set_color_output_enabled(!command.get<bool>("no-color"));
+    racshell::set_output_options(command);
     nlohmann::json request = {
         {"operation", alter ? "alter" : "extract"},
         {"admin_type", "racf-options"}};

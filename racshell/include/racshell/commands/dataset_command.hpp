@@ -56,7 +56,7 @@ inline int run_dataset_command(
     {
         add_toggle_argument(program, "-g", "--generic", "treat the dataset name as a generic profile");
     }
-    add_no_color_argument(program);
+    add_output_options(program);
     add_toggle_argument(program, "-d", "--debug", "debug sear request and response");
     add_toggle_argument(program, "-j", "--json", "output as JSON");
     add_toggle_argument(program, "-a", "--all-json", "output full raw SEAR JSON response");
@@ -73,7 +73,7 @@ inline int run_dataset_command(
     }
 
 
-    set_color_output_enabled(!program.get<bool>("no-color"));
+    set_output_options(program);
 
 
     const std::string dataset = program.get<std::string>("dataset");

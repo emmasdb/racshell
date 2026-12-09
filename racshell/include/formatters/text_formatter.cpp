@@ -35,7 +35,7 @@ namespace
 
     void append_boolean(std::stringstream &ss, bool value)
     {
-        const char *text = value && racshell::color_output_enabled()
+        const char *text = value && racshell::unicode_output_enabled()
                        ? reinterpret_cast<const char *>(u8"YES \u2713")
                        : value ? "YES" : "NO";
         racshell::print_colored_text(ss,
@@ -89,14 +89,14 @@ namespace
 
     std::string_view tree_branch(bool last)
     {
-        if (!racshell::color_output_enabled())
+        if (!racshell::unicode_output_enabled())
             return last ? "\\-- " : "|-- ";
         return last ? "└─ " : "├─ ";
     }
 
     std::string_view tree_continuation()
     {
-        return racshell::color_output_enabled() ? "│  " : "|  ";
+        return racshell::unicode_output_enabled() ? "│  " : "|  ";
     }
 
     void append_tree_json(std::stringstream &ss, const nlohmann::json &value, const std::string &prefix = {})

@@ -80,7 +80,7 @@ namespace
         {
             Cell &cell = cells_[y][x];
             cell.bits |= bits;
-            cell.glyph = racshell::color_output_enabled()
+            cell.glyph = racshell::unicode_output_enabled()
                              ? junction_glyphs[cell.bits]
                              : ascii_junction_glyphs[cell.bits];
             cell.color = tc::text;
@@ -215,7 +215,7 @@ namespace
     {
         const int box_w = box_width(node);
         const int box_h = box_height(node);
-        const bool unicode = racshell::color_output_enabled();
+        const bool unicode = racshell::unicode_output_enabled();
         canvas.put(box_left, top, unicode ? "┌" : "+", chart_blue);
         canvas.put(box_left + box_w - 1, top, unicode ? "┐" : "+", chart_blue);
         canvas.put(box_left, top + box_h - 1, unicode ? "└" : "+", chart_blue);
@@ -288,12 +288,12 @@ namespace
 
         if (depth > 0)
         {
-            canvas.put(center, top, racshell::color_output_enabled() ? "┴" : "+", tc::text);
+            canvas.put(center, top, racshell::unicode_output_enabled() ? "┴" : "+", tc::text);
         }
 
         if (!child_centers.empty())
         {
-            canvas.put(center, top + box_h - 1, racshell::color_output_enabled() ? "┬" : "+", tc::text);
+            canvas.put(center, top + box_h - 1, racshell::unicode_output_enabled() ? "┬" : "+", tc::text);
 
             const int bus_row = top + box_h;
             const int child_top = (depth + 1) * level_step;
@@ -357,7 +357,7 @@ namespace
         int row = top + box_height(node);
         if (!node.children.empty())
         {
-            canvas.put(spine, top + box_height(node) - 1, racshell::color_output_enabled() ? "┬" : "+", tc::text);
+            canvas.put(spine, top + box_height(node) - 1, racshell::unicode_output_enabled() ? "┬" : "+", tc::text);
         }
         for (std::size_t i = 0; i < node.children.size(); ++i)
         {
@@ -380,7 +380,7 @@ namespace
             canvas.line(spine + 1, row + 1, left | right);
 
             place_vertical(node.children[i], left_edge + indent_step, row, canvas);
-            canvas.put(left_edge + indent_step, row + 1, racshell::color_output_enabled() ? "┤" : "+", tc::text);
+            canvas.put(left_edge + indent_step, row + 1, racshell::unicode_output_enabled() ? "┤" : "+", tc::text);
             row += child_rows;
         }
     }
@@ -646,7 +646,7 @@ int main(int argc, char *argv[])
         racshell::add_toggle_argument(parser, "-v", "--vertical", "stack subgroups vertically (automatic when the chart is wider than the terminal)");
         racshell::add_toggle_argument(parser, "-O", "--omvs", "show whether each group has an OMVS segment and its GID");
         racshell::add_toggle_argument(parser, "-u", "--users", "show connected user count for each group (capped at 100+)");
-        racshell::add_no_color_argument(parser);
+        racshell::add_output_options(parser);
         racshell::add_toggle_argument(parser, "-d", "--debug", "debug sear request and response");
         racshell::add_toggle_argument(parser, "-j", "--json", "output as JSON");
     };
@@ -676,7 +676,7 @@ int main(int argc, char *argv[])
     }
 
     argparse::ArgumentParser &command = is_user_chart ? user : group;
-    racshell::set_color_output_enabled(!command.get<bool>("no-color"));
+    racshell::set_output_options(command);
 
     std::string root_name;
     std::string user_name;

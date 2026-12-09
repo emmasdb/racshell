@@ -175,6 +175,17 @@ namespace racshell
         color_output_enabled() = enabled;
     }
 
+    inline bool &unicode_output_enabled()
+    {
+        static bool enabled = true;
+        return enabled;
+    }
+
+    inline void set_unicode_output_enabled(bool enabled)
+    {
+        unicode_output_enabled() = enabled;
+    }
+
     /**
      * @brief Writes a color sequence to the output stream when colors are enabled.
      * @param output Stream to write to.
@@ -303,6 +314,22 @@ namespace racshell
             .default_value(false)
             .implicit_value(true)
             .nargs(0);
+    }
+
+    inline void add_output_options(argparse::ArgumentParser &program)
+    {
+        add_no_color_argument(program);
+        program.add_argument("--no-utf8", "--no-utf-8")
+            .help("disable UTF-8 line and status symbols for terminal compatibility")
+            .default_value(false)
+            .implicit_value(true)
+            .nargs(0);
+    }
+
+    inline void set_output_options(const argparse::ArgumentParser &program)
+    {
+        set_color_output_enabled(!program.get<bool>("no-color"));
+        set_unicode_output_enabled(!program.get<bool>("no-utf8"));
     }
 
     /**

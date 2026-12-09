@@ -39,7 +39,7 @@ The following commands are currently implemented in `racshell/`.
 | `listgroup` | Group | Display RACF group details | `--users`, `-O, --omvs`, `--csdata`, `--dfp`, `-t, --tme`, `--ovm`, `-a, --all-segments`, `--json`, `--all-json`, `--debug`, `--no-color` |
 | `searchgroups` | Group | Search RACF groups | `--filter`, `--json`, `--debug`, `--all-json`, `--no-color` |
 | `comparegroups` | Group | Compare two RACF groups | `--users`, `-O, --omvs`, `--csdata`, `--json`, `--all-json`, `--debug`, `--no-color` |
-| `racfchart` | Chart | Draw group or user hierarchies | `group`, `user`, `--levels`, `--width`, `--vertical`, `-O, --omvs`, `--users`, `--json`, `--debug`, `--no-color` |
+| `racfchart` | Chart | Draw group or user hierarchies | `group`, `user`, `--levels`, `--width`, `--vertical`, `-O, --omvs`, `--users`, `--no-utf8`, `--json`, `--debug`, `--no-color` |
 | `adddataset` | Dataset | Create RACF dataset profile | `--generic`, `--traits`, `--installation-data`, `--dataset-model`, `--json`, `--debug`, `--all-json`, `--no-color` |
 | `altdataset` | Dataset | Alter RACF dataset profile | `--traits`, `--installation-data`, `--dataset-model`, `--json`, `--debug`, `--all-json`, `--no-color` |
 | `deletedataset` | Dataset | Delete RACF dataset profile | `--generic`, `--json`, `--debug`, `--all-json`, `--no-color` |
@@ -60,7 +60,7 @@ The following commands are currently implemented in `racshell/`.
 | `racfctl` | System | Display or alter RACF system options (SETROPTS) | `list`, `modify`, `refresh`, `--json`, `--debug`, `--all-json`, `--no-color` |
 | `rrsflist` | RRSF | Display RRSF configuration and nodes (read-only) | `--nodes`, `--settings`, `--json`, `--debug`, `--all-json`, `--no-color` |
 
-All commands accept `-n`, `--no-color`, or `--no-colour` to disable coloured output.
+All commands accept `-n`, `--no-color`, or `--no-colour` to disable coloured output. Use `--no-utf8` or `--no-utf-8` for ASCII line and status symbols in terminals without UTF-8 support.
 All commands also provide `-h, --help` and `-v, --version`.
 RACF user IDs and group IDs must not exceed 8 characters.
 
@@ -544,6 +544,7 @@ Options:
 - `-v, --vertical` stack subgroups vertically
 - `-O, --omvs` show OMVS segment presence and GID for each group
 - `-u, --users` show connected user count for each group, capped at `100+`
+- `--no-utf8`, `--no-utf-8` use ASCII line and status symbols for terminal compatibility
 - `-n, --no-color` disable coloured output
 - `-d, --debug` debug SEAR request and response
 - `-j, --json` output the chart as JSON

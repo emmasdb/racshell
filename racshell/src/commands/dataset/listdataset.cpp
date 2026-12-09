@@ -23,7 +23,7 @@ int main(int argc, char *argv[])
     racshell::add_toggle_argument(program, "--tme", "list TME segment");
     racshell::add_toggle_argument(program, "-l", "--access", "list access control list");
     racshell::add_toggle_argument(program, "-a", "--all-segments", "list all profile segments");
-    racshell::add_no_color_argument(program);
+    racshell::add_output_options(program);
     racshell::add_toggle_argument(program, "-d", "--debug", "debug sear request and response");
     racshell::add_toggle_argument(program, "-j", "--json", "output as JSON");
     program.add_argument("--all-json")
@@ -43,7 +43,7 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    racshell::set_color_output_enabled(!program.get<bool>("no-color"));
+    racshell::set_output_options(program);
 
     const std::string dataset = program.get<std::string>("dataset");
     if (dataset.length() > 44)

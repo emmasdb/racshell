@@ -59,7 +59,7 @@ int main(int argc, char *argv[])
     program.add_argument("keyring")
         .help("keyring name");
 
-    racshell::add_no_color_argument(program);
+    racshell::add_output_options(program);
     racshell::add_toggle_argument(program, "-d", "--debug", "debug sear request and response");
     racshell::add_toggle_argument(program, "-j", "--json", "output as JSON");
     racshell::add_toggle_argument(program, "-a", "--all-json", "output full raw SEAR JSON response");
@@ -75,7 +75,7 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    racshell::set_color_output_enabled(!program.get<bool>("no-color"));
+    racshell::set_output_options(program);
 
     const std::string owner = program.get<std::string>("owner");
     if (owner.empty() || owner.length() > 8)

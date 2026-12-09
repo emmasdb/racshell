@@ -10,7 +10,7 @@ int main(int argc, char *argv[])
     program.add_description("Display RRSF configuration and nodes (read-only).");
     racshell::add_toggle_argument(program, "-N", "--nodes", "display full node details");
     racshell::add_toggle_argument(program, "-s", "--settings", "display direction notification and output settings");
-    racshell::add_no_color_argument(program);
+    racshell::add_output_options(program);
     racshell::add_toggle_argument(program, "-d", "--debug", "debug sear request and response");
     racshell::add_toggle_argument(program, "-j", "--json", "output as JSON");
     racshell::add_toggle_argument(program, "-a", "--all-json", "output full raw SEAR JSON response");
@@ -26,7 +26,7 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    racshell::set_color_output_enabled(!program.get<bool>("no-color"));
+    racshell::set_output_options(program);
     const nlohmann::json request = {{"operation", "extract"}, {"admin_type", "racf-rrsf"}};
     const std::string request_json = request.dump();
     sear_result_t *result = sear(request_json.c_str(), request_json.length(), program.get<bool>("debug"));

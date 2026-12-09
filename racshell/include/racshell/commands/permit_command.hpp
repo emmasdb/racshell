@@ -60,7 +60,7 @@ namespace racshell
                 .nargs(argparse::nargs_pattern::any);
         }
 
-        add_no_color_argument(program);
+        add_output_options(program);
         add_toggle_argument(program, "-d", "--debug", "debug sear request and response");
         add_toggle_argument(program, "-j", "--json", "output as JSON");
         add_toggle_argument(program, "-a", "--all-json", "output full raw SEAR JSON response");
@@ -76,7 +76,7 @@ namespace racshell
             return 1;
         }
 
-        set_color_output_enabled(!program.get<bool>("no-color"));
+        set_output_options(program);
 
         const bool debug = program.get<bool>("debug");
         const bool json_output = program.get<bool>("json");
