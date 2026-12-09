@@ -39,7 +39,7 @@ The following commands are currently implemented in `racshell/`.
 | `listgroup` | Group | Display RACF group details | `--users`, `-O, --omvs`, `--csdata`, `--dfp`, `-t, --tme`, `--ovm`, `-a, --all-segments`, `--json`, `--all-json`, `--debug`, `--no-color` |
 | `searchgroups` | Group | Search RACF groups | `--filter`, `--json`, `--debug`, `--all-json`, `--no-color` |
 | `comparegroups` | Group | Compare two RACF groups | `--users`, `-O, --omvs`, `--csdata`, `--json`, `--all-json`, `--debug`, `--no-color` |
-| `groupchart` | Group | Draw the group hierarchy as an org chart | `--levels`, `--width`, `--vertical`, `-O, --omvs`, `--users`, `--json`, `--debug`, `--no-color` |
+| `racfchart` | Chart | Draw group or user hierarchies | `group`, `user`, `--levels`, `--width`, `--vertical`, `-O, --omvs`, `--users`, `--json`, `--debug`, `--no-color` |
 | `adddataset` | Dataset | Create RACF dataset profile | `--generic`, `--traits`, `--installation-data`, `--dataset-model`, `--json`, `--debug`, `--all-json`, `--no-color` |
 | `altdataset` | Dataset | Alter RACF dataset profile | `--traits`, `--installation-data`, `--dataset-model`, `--json`, `--debug`, `--all-json`, `--no-color` |
 | `deletedataset` | Dataset | Delete RACF dataset profile | `--generic`, `--json`, `--debug`, `--all-json`, `--no-color` |
@@ -527,24 +527,26 @@ Options:
 - `-j, --json` output differences as JSON
 - `-a, --all-json` output full raw SEAR JSON responses
 
-### groupchart
+### racfchart
 
-Draw a RACF group hierarchy. Omit the root to show all top-level groups.
+Draw a RACF group hierarchy or a user's connected groups and their subgroups.
 
 Usage:
 
-`groupchart [root] [options]`
+`racfchart group [root] [options]`
+
+`racfchart user <userid> [options]`
 
 Options:
 
-- `-l, --levels` maximum levels below the root (0 for unlimited)
+- `-l, --levels` maximum levels below the group root or connected groups (0 for unlimited)
 - `-w, --width` maximum chart width before switching to vertical layout (0 for terminal width)
 - `-v, --vertical` stack subgroups vertically
 - `-O, --omvs` show OMVS segment presence and GID for each group
 - `-u, --users` show connected user count for each group, capped at `100+`
 - `-n, --no-color` disable coloured output
 - `-d, --debug` debug SEAR request and response
-- `-j, --json` output as JSON
+- `-j, --json` output the chart as JSON
 
 With `--omvs` and `--users`, each requested detail appears on its own line below the group name. The OMVS line shows `no OMVS` or `OMVS GID=<gid>` (`?` if the GID is unavailable); the user line shows `users=N` or `users=100+`. JSON nodes include an `omvs` boolean and a `gid` number or `null` when `--omvs` is enabled, and `user_count` as a number or `100+` when `--users` is enabled.
 

@@ -41,6 +41,7 @@ namespace
     struct Node
     {
         std::string name;
+        bool is_user = false;
         std::vector<Node> children;
         int width = 0;
         std::optional<OmvsInfo> omvs;
@@ -142,7 +143,7 @@ namespace
 
     std::vector<std::string> node_lines(const Node &node)
     {
-        std::vector<std::string> lines{node.name};
+        std::vector<std::string> lines{node.is_user ? "User: " + node.name : node.name};
         if (node.omvs && !node.omvs->present)
         {
             lines.emplace_back("no OMVS");
@@ -404,7 +405,15 @@ namespace
         {
             children.push_back(to_json(child));
         }
-        nlohmann::json result = {{"group", node.name}, {"subgroups", children}};
+        nlohmann::json result;
+        if (node.is_user)
+        {
+            result = {{"user", node.name}, {"groups", children}};
+        }
+        else
+        {
+            result = {{"group", node.name}, {"subgroups", children}};
+        }
         if (node.omvs)
         {
             result["omvs"] = node.omvs->present;
@@ -608,28 +617,44 @@ namespace
 
 int main(int argc, char *argv[])
 {
-    argparse::ArgumentParser program("groupchart");
+    argparse::ArgumentParser program("racfchart");
+    program.add_description("Draw RACF group and user hierarchies.");
 
-    program.add_argument("root")
+    argparse::ArgumentParser group("group");
+    group.add_description("Draw a group hierarchy.");
+    group.add_argument("root")
         .help("group to use as the top of the chart; defaults to every top-level group")
         .default_value(std::string(""));
 
-    program.add_argument("-l", "--levels")
-        .help("maximum number of levels to show below the root (0 for unlimited)")
-        .scan<'i', int>()
-        .default_value(0);
+    argparse::ArgumentParser user("user");
+    user.add_description("Draw a user's connected groups and their subgroups.");
+    user.add_argument("userid")
+        .help("user whose connected groups and subgroups to chart");
 
-    program.add_argument("-w", "--width")
-        .help("maximum chart width before switching to the vertical layout (0 for terminal width)")
-        .scan<'i', int>()
-        .default_value(0);
+    auto add_chart_options = [](argparse::ArgumentParser &parser, const char *levels_help)
+    {
+        parser.add_argument("-l", "--levels")
+            .help(levels_help)
+            .scan<'i', int>()
+            .default_value(0);
 
-    racshell::add_toggle_argument(program, "-v", "--vertical", "stack subgroups vertically (automatic when the chart is wider than the terminal)");
-    racshell::add_toggle_argument(program, "-O", "--omvs", "show whether each group has an OMVS segment and its GID");
-    racshell::add_toggle_argument(program, "-u", "--users", "show connected user count for each group (capped at 100+)");
-    racshell::add_no_color_argument(program);
-    racshell::add_toggle_argument(program, "-d", "--debug", "debug sear request and response");
-    racshell::add_toggle_argument(program, "-j", "--json", "output as JSON");
+        parser.add_argument("-w", "--width")
+            .help("maximum chart width before switching to the vertical layout (0 for terminal width)")
+            .scan<'i', int>()
+            .default_value(0);
+
+        racshell::add_toggle_argument(parser, "-v", "--vertical", "stack subgroups vertically (automatic when the chart is wider than the terminal)");
+        racshell::add_toggle_argument(parser, "-O", "--omvs", "show whether each group has an OMVS segment and its GID");
+        racshell::add_toggle_argument(parser, "-u", "--users", "show connected user count for each group (capped at 100+)");
+        racshell::add_no_color_argument(parser);
+        racshell::add_toggle_argument(parser, "-d", "--debug", "debug sear request and response");
+        racshell::add_toggle_argument(parser, "-j", "--json", "output as JSON");
+    };
+
+    add_chart_options(group, "maximum number of levels to show below the root (0 for unlimited)");
+    add_chart_options(user, "maximum subgroup levels below connected groups (0 for unlimited)");
+    program.add_subparser(group);
+    program.add_subparser(user);
 
     try
     {
@@ -642,21 +667,47 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    racshell::set_color_output_enabled(!program.get<bool>("no-color"));
+    const bool is_user_chart = program.is_subcommand_used("user");
+    if (!is_user_chart && !program.is_subcommand_used("group"))
+    {
+        racshell::print_error(std::cerr, "Expected a subcommand: group or user");
+        std::cerr << program;
+        return 1;
+    }
 
-    std::string root_name = program.get<std::string>("root");
-    std::transform(root_name.begin(), root_name.end(), root_name.begin(),
-                   [](unsigned char c)
-                   { return static_cast<char>(std::toupper(c)); });
-    const int levels = program.get<int>("levels");
-    const bool debug = program.get<bool>("debug");
-    const bool json_output = program.get<bool>("json");
-    const bool show_omvs = program.get<bool>("omvs");
-    const bool show_users = program.get<bool>("users");
-    const bool force_vertical = program.get<bool>("vertical");
-    const int max_width = program.get<int>("width") > 0 ? program.get<int>("width") : terminal_columns();
+    argparse::ArgumentParser &command = is_user_chart ? user : group;
+    racshell::set_color_output_enabled(!command.get<bool>("no-color"));
 
-    if (root_name.length() > 8)
+    std::string root_name;
+    std::string user_name;
+    if (is_user_chart)
+    {
+        user_name = command.get<std::string>("userid");
+        std::transform(user_name.begin(), user_name.end(), user_name.begin(),
+                       [](unsigned char c)
+                       { return static_cast<char>(std::toupper(c)); });
+    }
+    else
+    {
+        root_name = command.get<std::string>("root");
+        std::transform(root_name.begin(), root_name.end(), root_name.begin(),
+                       [](unsigned char c)
+                       { return static_cast<char>(std::toupper(c)); });
+    }
+    const int levels = command.get<int>("levels");
+    const bool debug = command.get<bool>("debug");
+    const bool json_output = command.get<bool>("json");
+    const bool show_omvs = command.get<bool>("omvs");
+    const bool show_users = command.get<bool>("users");
+    const bool force_vertical = command.get<bool>("vertical");
+    const int max_width = command.get<int>("width") > 0 ? command.get<int>("width") : terminal_columns();
+
+    if (is_user_chart && user_name.length() > 8)
+    {
+        racshell::print_error(std::cerr, "Invalid input, must be a valid RACF userid");
+        return 1;
+    }
+    if (!is_user_chart && root_name.length() > 8)
     {
         racshell::print_error(std::cerr, "Invalid input, must be a valid RACF group name");
         return 1;
@@ -673,10 +724,61 @@ int main(int argc, char *argv[])
     }
 
     root_name = racshell::from_racf_identifier_text(root_name);
+    user_name = racshell::from_racf_identifier_text(user_name);
     std::string error;
     std::vector<Node> trees;
     std::set<std::string> visited;
-    if (!root_name.empty())
+    if (is_user_chart)
+    {
+        const std::string request = nlohmann::json{
+            {"operation", "extract"},
+            {"admin_type", "user"},
+            {"userid", racshell::to_racf_identifier_text(user_name)}}.dump();
+        sear_result_t *result = sear(request.c_str(), request.length(), debug);
+        const racshell::SearResponseInfo info = racshell::validate_sear_response(result->result_json, "user");
+        if (!info.success)
+        {
+            racshell::print_error(std::cerr, info.error_message);
+            return 1;
+        }
+
+        Node user_root;
+        user_root.name = user_name;
+        user_root.is_user = true;
+
+        std::vector<std::string> connected_groups;
+        const auto connections = info.base.find("base:group_connections");
+        if (connections != info.base.end() && connections->is_array())
+        {
+            for (const auto &connection : *connections)
+            {
+                std::string group_name;
+                racshell::assign_string(connection, "base:group_connection_group", group_name);
+                group_name = racshell::from_racf_identifier_text(group_name);
+                if (!group_name.empty())
+                {
+                    connected_groups.push_back(std::move(group_name));
+                }
+            }
+        }
+        std::sort(connected_groups.begin(), connected_groups.end());
+        connected_groups.erase(std::unique(connected_groups.begin(), connected_groups.end()), connected_groups.end());
+        std::set<std::string> group_visited(connected_groups.begin(), connected_groups.end());
+
+        for (const auto &name : connected_groups)
+        {
+            Node group;
+            group.name = name;
+            if (!fetch_subtree(group, debug, show_omvs, show_users, group_visited, 0, levels, error))
+            {
+                racshell::print_error(std::cerr, error);
+                return 1;
+            }
+            user_root.children.push_back(std::move(group));
+        }
+        trees.push_back(std::move(user_root));
+    }
+    else if (!root_name.empty())
     {
         Node root;
         root.name = root_name;
@@ -766,6 +868,11 @@ int main(int argc, char *argv[])
 
     if (json_output)
     {
+        if (is_user_chart)
+        {
+            std::cout << to_json(trees.front()).dump(2) << "\n";
+            return 0;
+        }
         nlohmann::json output = nlohmann::json::array();
         for (const auto &tree : trees)
         {
